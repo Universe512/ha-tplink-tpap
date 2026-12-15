@@ -1,0 +1,498 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Enheten \u00e4r redan konfigurerad",
+            "cannot_connect": "Det gick inte att ansluta",
+            "no_devices_found": "Inga enheter hittades i n\u00e4tverket"
+        },
+        "error": {
+            "camera_creds": "Du m\u00e5ste st\u00e4lla in b\u00e5de anv\u00e4ndarnamn och l\u00f6senord",
+            "cannot_connect": "Kan inte ansluta: {error}",
+            "cannot_connect_camera": "Det g\u00e5r inte att komma \u00e5t kamerastr\u00f6mmen. Kontrollera att du har konfigurerat kamerakontot: {error}",
+            "invalid_auth": "Det g\u00e5r inte att autentisera: {error}",
+            "invalid_camera_auth": "Autentiseringen av kamerastr\u00f6mmen misslyckades"
+        },
+        "flow_title": "{name} {model} ({host})",
+        "step": {
+            "camera_auth_confirm": {
+                "data": {
+                    "live_view": "Aktivera livevisning av kamera",
+                    "password": "L\u00f6senord",
+                    "username": "Anv\u00e4ndarnamn"
+                },
+                "data_description": {
+                    "live_view": "Om du aktiverar livevisning skapas en kameraentitet f\u00f6r livevisning. Det kr\u00e4ver inloggningsuppgifterna f\u00f6r kamerakontot.",
+                    "password": "L\u00f6senordet f\u00f6r ditt kamerakonto som konfigurerats f\u00f6r enheten i Tapo-appen.",
+                    "username": "Anv\u00e4ndarnamnet f\u00f6r kamerakontot som har konfigurerats f\u00f6r enheten i Tapo-appen."
+                },
+                "description": "Ange inloggningsuppgifter f\u00f6r kameraenhetens konto.",
+                "title": "Ange inloggningsuppgifter f\u00f6r kamerakontot"
+            },
+            "discovery_auth_confirm": {
+                "data": {
+                    "password": "L\u00f6senord",
+                    "username": "Anv\u00e4ndarnamn"
+                },
+                "data_description": {
+                    "password": "Ditt l\u00f6senord f\u00f6r TP-Link Cloud (skiftl\u00e4gesk\u00e4nsligt).",
+                    "username": "Ditt anv\u00e4ndarnamn f\u00f6r TP-Link Cloud \u00e4r din fullst\u00e4ndiga e-postadress och \u00e4r skiftl\u00e4gesk\u00e4nsligt."
+                },
+                "description": "Enheten kr\u00e4ver autentisering. Ange dina inloggningsuppgifter f\u00f6r TP-Link nedan. B\u00e5de e-postadress och l\u00f6senord skiljer mellan stora och sm\u00e5 bokst\u00e4ver.",
+                "title": "Autentisera"
+            },
+            "discovery_confirm": {
+                "description": "Vill du konfigurera {name} {model} ({host})?"
+            },
+            "pick_device": {
+                "data": {
+                    "device": "Enhet"
+                },
+                "data_description": {
+                    "device": "V\u00e4lj den TP-Link-enhet som ska l\u00e4ggas till."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "password": "L\u00f6senord",
+                    "username": "Anv\u00e4ndarnamn"
+                },
+                "data_description": {
+                    "password": "Ditt l\u00f6senord f\u00f6r TP-Link Cloud (skiftl\u00e4gesk\u00e4nsligt).",
+                    "username": "Ditt anv\u00e4ndarnamn f\u00f6r TP-Link Cloud \u00e4r din fullst\u00e4ndiga e-postadress och \u00e4r skiftl\u00e4gesk\u00e4nsligt."
+                },
+                "description": "Enheten kr\u00e4ver autentisering. Ange dina inloggningsuppgifter f\u00f6r TP-Link nedan. B\u00e5de e-postadress och l\u00f6senord skiljer mellan stora och sm\u00e5 bokst\u00e4ver.",
+                "title": "Autentiseringen har upph\u00f6rt att g\u00e4lla f\u00f6r {name}"
+            },
+            "reconfigure": {
+                "data": {
+                    "host": "V\u00e4rd"
+                },
+                "data_description": {
+                    "host": "V\u00e4rdnamnet eller IP-adressen f\u00f6r din TP-Link-enhet."
+                },
+                "description": "Uppdatera din konfiguration f\u00f6r enhet {mac}",
+                "title": "Konfigurera om TPLink-posten"
+            },
+            "user": {
+                "data": {
+                    "host": "V\u00e4rd"
+                },
+                "data_description": {
+                    "host": "V\u00e4rdnamnet eller IP-adressen f\u00f6r din TP-Link-enhet."
+                },
+                "description": "Om du l\u00e4mnar v\u00e4rdadressen tom anv\u00e4nds automatisk uppt\u00e4ckt f\u00f6r att hitta enheter."
+            },
+            "user_auth_confirm": {
+                "data": {
+                    "password": "L\u00f6senord",
+                    "username": "Anv\u00e4ndarnamn"
+                },
+                "data_description": {
+                    "password": "Ditt l\u00f6senord f\u00f6r TP-Link Cloud (skiftl\u00e4gesk\u00e4nsligt).",
+                    "username": "Ditt anv\u00e4ndarnamn f\u00f6r TP-Link Cloud \u00e4r din fullst\u00e4ndiga e-postadress och \u00e4r skiftl\u00e4gesk\u00e4nsligt."
+                },
+                "description": "Enheten kr\u00e4ver autentisering. Ange dina inloggningsuppgifter f\u00f6r TP-Link nedan. B\u00e5de e-postadress och l\u00f6senord skiljer mellan stora och sm\u00e5 bokst\u00e4ver.",
+                "title": "Autentisera"
+            }
+        }
+    },
+    "device": {
+        "unnamed_device": {
+            "name": "Namnl\u00f6s {model}"
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "cloud_connection": {
+                "name": "Molnanslutning"
+            },
+            "humidity_warning": {
+                "name": "Varning f\u00f6r luftfuktighet"
+            },
+            "overheated": {
+                "name": "\u00d6verhettad"
+            },
+            "overloaded": {
+                "name": "\u00d6verbelastad"
+            },
+            "temperature_warning": {
+                "name": "Temperaturvarning"
+            },
+            "water_alert": {
+                "name": "Fukt",
+                "state": {
+                    "off": "Torr",
+                    "on": "Bl\u00f6t"
+                }
+            }
+        },
+        "button": {
+            "charging_contacts_reset": {
+                "name": "Nollst\u00e4ll anv\u00e4ndningstiden f\u00f6r laddningskontakterna"
+            },
+            "filter_reset": {
+                "name": "Nollst\u00e4ll anv\u00e4ndningstiden f\u00f6r filtret"
+            },
+            "main_brush_reset": {
+                "name": "Nollst\u00e4ll anv\u00e4ndningstiden f\u00f6r huvudborsten"
+            },
+            "pair": {
+                "name": "Para ihop ny enhet"
+            },
+            "pan_left": {
+                "name": "Panorera \u00e5t v\u00e4nster"
+            },
+            "pan_right": {
+                "name": "Panorera \u00e5t h\u00f6ger"
+            },
+            "sensor_reset": {
+                "name": "Nollst\u00e4ll anv\u00e4ndningstiden f\u00f6r sensorn"
+            },
+            "side_brush_reset": {
+                "name": "Nollst\u00e4ll anv\u00e4ndningstiden f\u00f6r sidoborsten"
+            },
+            "stop_alarm": {
+                "name": "Stoppa larmet"
+            },
+            "test_alarm": {
+                "name": "Testa larmet"
+            },
+            "tilt_down": {
+                "name": "Luta ned\u00e5t"
+            },
+            "tilt_up": {
+                "name": "Luta upp\u00e5t"
+            },
+            "unpair": {
+                "name": "Ta bort parkopplingen"
+            }
+        },
+        "camera": {
+            "live_view": {
+                "name": "Livevisning"
+            }
+        },
+        "number": {
+            "auto_off_minutes": {
+                "name": "Tid till automatisk avst\u00e4ngning"
+            },
+            "clean_count": {
+                "name": "Antal st\u00e4dningar"
+            },
+            "pan_step": {
+                "name": "Panoreringsvinkel"
+            },
+            "power_protection_threshold": {
+                "name": "Effektskydd"
+            },
+            "smooth_transition_off": {
+                "name": "\u00d6verg\u00e5ngstid vid avst\u00e4ngning"
+            },
+            "smooth_transition_on": {
+                "name": "\u00d6verg\u00e5ngstid vid p\u00e5slag"
+            },
+            "temperature_offset": {
+                "name": "Temperaturjustering"
+            },
+            "tilt_step": {
+                "name": "Lutningsvinkel"
+            }
+        },
+        "select": {
+            "alarm_sound": {
+                "name": "Larmljud"
+            },
+            "alarm_volume": {
+                "name": "Larmvolym"
+            },
+            "light_preset": {
+                "name": "F\u00f6rinst\u00e4llning f\u00f6r ljus"
+            }
+        },
+        "sensor": {
+            "alarm_source": {
+                "name": "Larmk\u00e4lla"
+            },
+            "auto_off_at": {
+                "name": "Tid f\u00f6r automatisk avst\u00e4ngning"
+            },
+            "charging_contacts_remaining": {
+                "name": "\u00c5terst\u00e5ende livsl\u00e4ngd f\u00f6r laddningskontakterna"
+            },
+            "charging_contacts_used": {
+                "name": "Anv\u00e4ndningstid f\u00f6r laddningskontakterna"
+            },
+            "clean_area": {
+                "name": "St\u00e4dyta"
+            },
+            "clean_progress": {
+                "name": "St\u00e4dstatus"
+            },
+            "clean_time": {
+                "name": "St\u00e4dtid"
+            },
+            "consumption_this_month": {
+                "name": "M\u00e5nadens f\u00f6rbrukning"
+            },
+            "consumption_today": {
+                "name": "Dagens f\u00f6rbrukning"
+            },
+            "consumption_total": {
+                "name": "Total f\u00f6rbrukning"
+            },
+            "current_consumption": {
+                "name": "Aktuell effekt"
+            },
+            "device_time": {
+                "name": "Enhetens tid"
+            },
+            "filter_remaining": {
+                "name": "\u00c5terst\u00e5ende livsl\u00e4ngd f\u00f6r filtret"
+            },
+            "filter_used": {
+                "name": "Anv\u00e4ndningstid f\u00f6r filtret"
+            },
+            "last_clean_area": {
+                "name": "St\u00e4dyta vid senaste st\u00e4dningen"
+            },
+            "last_clean_time": {
+                "name": "St\u00e4dtid f\u00f6r senaste st\u00e4dningen"
+            },
+            "last_clean_timestamp": {
+                "name": "Starttid f\u00f6r senaste st\u00e4dningen"
+            },
+            "main_brush_remaining": {
+                "name": "\u00c5terst\u00e5ende livsl\u00e4ngd f\u00f6r huvudborsten"
+            },
+            "main_brush_used": {
+                "name": "Anv\u00e4ndningstid f\u00f6r huvudborsten"
+            },
+            "on_since": {
+                "name": "P\u00e5slagen sedan"
+            },
+            "report_interval": {
+                "name": "Rapportintervall"
+            },
+            "sensor_remaining": {
+                "name": "\u00c5terst\u00e5ende livsl\u00e4ngd f\u00f6r sensorn"
+            },
+            "sensor_used": {
+                "name": "Anv\u00e4ndningstid f\u00f6r sensorn"
+            },
+            "side_brush_remaining": {
+                "name": "\u00c5terst\u00e5ende livsl\u00e4ngd f\u00f6r sidoborsten"
+            },
+            "side_brush_used": {
+                "name": "Anv\u00e4ndningstid f\u00f6r sidoborsten"
+            },
+            "signal_level": {
+                "name": "Signalstyrka"
+            },
+            "ssid": {
+                "name": "SSID"
+            },
+            "total_clean_area": {
+                "name": "Total st\u00e4dyta"
+            },
+            "total_clean_count": {
+                "name": "Totalt antal st\u00e4dningar"
+            },
+            "total_clean_time": {
+                "name": "Total st\u00e4dtid"
+            },
+            "vacuum_error": {
+                "name": "Fel",
+                "state": {
+                    "batterylow": "L\u00e5g batteriniv\u00e5",
+                    "dustbinremoved": "Dammbeh\u00e5llare saknas",
+                    "lidarblocked": "Lidar blockerad",
+                    "mainbrushstuck": "Huvudborsten har fastnat",
+                    "ok": "Inget fel",
+                    "sidebrushstuck": "Sidoborsten har fastnat",
+                    "trapped": "Kan inte r\u00f6ra sig",
+                    "trappedcliff": "Kan inte r\u00f6ra sig (klippsensor)",
+                    "unabletofinddock": "Kan inte hitta dockan",
+                    "unabletomove": "Kan inte r\u00f6ra sig",
+                    "unknowninternal": "Ok\u00e4nt fel. Rapportera det till utvecklarna.",
+                    "wheelblocked": "Blockerat hjul"
+                }
+            },
+            "water_alert_timestamp": {
+                "name": "Tidpunkt f\u00f6r senaste vattenl\u00e4ckagelarmet"
+            }
+        },
+        "switch": {
+            "auto_off_enabled": {
+                "name": "Automatisk avst\u00e4ngning aktiverad"
+            },
+            "auto_update_enabled": {
+                "name": "Automatisk uppdatering aktiverad"
+            },
+            "baby_cry_detection": {
+                "name": "Detektering av bebisgr\u00e5t"
+            },
+            "carpet_boost": {
+                "name": "\u00d6kad sugkraft p\u00e5 mattor"
+            },
+            "child_lock": {
+                "name": "Barnl\u00e5s"
+            },
+            "fan_sleep_mode": {
+                "name": "Fl\u00e4ktens vilol\u00e4ge"
+            },
+            "led": {
+                "name": "LED"
+            },
+            "motion_detection": {
+                "name": "R\u00f6relsedetektering"
+            },
+            "person_detection": {
+                "name": "Detektering av personer"
+            },
+            "pir_enabled": {
+                "name": "R\u00f6relsesensor"
+            },
+            "smooth_transitions": {
+                "name": "Mjuka \u00f6verg\u00e5ngar"
+            },
+            "tamper_detection": {
+                "name": "Detektering av sabotage"
+            }
+        },
+        "vacuum": {
+            "vacuum": {
+                "state_attributes": {
+                    "fan_speed": {
+                        "state": {
+                            "max": "Max",
+                            "quiet": "Tyst",
+                            "standard": "Standard",
+                            "turbo": "Turbo",
+                            "ultra": "Ultra"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "exceptions": {
+        "device_authentication": {
+            "message": "Fel vid autentisering av enhet {func}: {exc}"
+        },
+        "device_error": {
+            "message": "Det g\u00e5r inte att kommunicera med enheten {func}: {exc}"
+        },
+        "device_timeout": {
+            "message": "Tidsgr\u00e4nsen f\u00f6r kommunikationen med enheten {func} \u00f6verskreds: {exc}"
+        },
+        "invalid_alarm_duration": {
+            "message": "Ogiltig varaktighet: {duration}. Till\u00e5tet intervall: 1\u2013{duration_max} s."
+        },
+        "set_custom_effect": {
+            "message": "Fel vid f\u00f6rs\u00f6k att st\u00e4lla in anpassad effekt {effect}: {exc}"
+        },
+        "unexpected_device": {
+            "message": "En ov\u00e4ntad enhet hittades p\u00e5 {host}. F\u00f6rv\u00e4ntad enhet: {expected}. Hittad enhet: {found}."
+        }
+    },
+    "issues": {
+        "deprecated_entity": {
+            "description": "Vi uppt\u00e4ckte att enheten `{entity}` anv\u00e4nds i `{info}`\n\nVi har skapat en ny entitet `{new_platform}` och du b\u00f6r migrera `{info}` s\u00e5 att den anv\u00e4nder denna nya entitet.\n\nN\u00e4r du \u00e4r klar med migreringen av `{info}` och \u00e4r redo att ta bort den utfasade entiteten `{entity}`, inaktiverar du entiteten och startar om Home Assistant.",
+            "title": "Uppt\u00e4ckt anv\u00e4ndning av utfasad {platform}-entitet"
+        }
+    },
+    "services": {
+        "random_effect": {
+            "description": "St\u00e4ller in en slumpm\u00e4ssig effekt.",
+            "fields": {
+                "backgrounds": {
+                    "description": "Lista \u00f6ver HSV-sekvenser (h\u00f6gst 16).",
+                    "name": "Bakgrunder"
+                },
+                "brightness": {
+                    "description": "Inledande ljusstyrka.",
+                    "name": "Ljusstyrka"
+                },
+                "brightness_range": {
+                    "description": "Intervall f\u00f6r ljusstyrka.",
+                    "name": "Ljusstyrkeintervall"
+                },
+                "duration": {
+                    "description": "Varaktighet.",
+                    "name": "Varaktighet"
+                },
+                "fadeoff": {
+                    "description": "Tona ut.",
+                    "name": "Tona ut"
+                },
+                "hue_range": {
+                    "description": "Intervall f\u00f6r nyans.",
+                    "name": "Nyansintervall"
+                },
+                "init_states": {
+                    "description": "Initial HSV-sekvens.",
+                    "name": "Initiala tillst\u00e5nd"
+                },
+                "random_seed": {
+                    "description": "Slumpfr\u00f6.",
+                    "name": "Slumpfr\u00f6"
+                },
+                "saturation_range": {
+                    "description": "M\u00e4ttnadsintervall.",
+                    "name": "M\u00e4ttnadsintervall"
+                },
+                "segments": {
+                    "description": "Lista \u00f6ver segment (0 f\u00f6r alla).",
+                    "name": "Segment"
+                },
+                "transition": {
+                    "description": "\u00d6verg\u00e5ng.",
+                    "name": "\u00d6verg\u00e5ng"
+                },
+                "transition_range": {
+                    "description": "Intervall f\u00f6r \u00f6verg\u00e5ng.",
+                    "name": "\u00d6verg\u00e5ngsintervall"
+                }
+            },
+            "name": "Slumpm\u00e4ssig effekt"
+        },
+        "sequence_effect": {
+            "description": "St\u00e4ller in en sekvenseffekt.",
+            "fields": {
+                "brightness": {
+                    "description": "Inledande ljusstyrka.",
+                    "name": "Ljusstyrka"
+                },
+                "direction": {
+                    "description": "Riktning.",
+                    "name": "Riktning"
+                },
+                "duration": {
+                    "description": "Varaktighet.",
+                    "name": "Varaktighet"
+                },
+                "repeat_times": {
+                    "description": "Antal upprepningar (0 f\u00f6r kontinuerlig upprepning).",
+                    "name": "Upprepningar"
+                },
+                "segments": {
+                    "description": "Lista \u00f6ver segment (0 f\u00f6r alla).",
+                    "name": "Segment"
+                },
+                "sequence": {
+                    "description": "Lista \u00f6ver HSV-sekvenser (h\u00f6gst 16).",
+                    "name": "Sekvens"
+                },
+                "spread": {
+                    "description": "Spridningshastighet.",
+                    "name": "Spridning"
+                },
+                "transition": {
+                    "description": "\u00d6verg\u00e5ng.",
+                    "name": "\u00d6verg\u00e5ng"
+                }
+            },
+            "name": "Sekvenseffekt"
+        }
+    }
+}

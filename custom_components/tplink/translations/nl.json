@@ -1,0 +1,498 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Apparaat is al geconfigureerd",
+            "cannot_connect": "Kan geen verbinding maken",
+            "no_devices_found": "Geen apparaten gevonden op het netwerk"
+        },
+        "error": {
+            "camera_creds": "Je moet zowel een gebruikersnaam als een wachtwoord instellen",
+            "cannot_connect": "Verbindingsfout: {error}",
+            "cannot_connect_camera": "Kan de camerastream niet openen, controleer of je het camera-account hebt ingesteld: {error}",
+            "invalid_auth": "Authenticatie mislukt: {error}",
+            "invalid_camera_auth": "Authenticatie voor de camerastream mislukt"
+        },
+        "flow_title": "{name} {model} ({host})",
+        "step": {
+            "camera_auth_confirm": {
+                "data": {
+                    "live_view": "Liveweergave van de camera inschakelen",
+                    "password": "Wachtwoord",
+                    "username": "Gebruikersnaam"
+                },
+                "data_description": {
+                    "live_view": "Als je liveweergave inschakelt, wordt de liveweergavecamera-entiteit aangemaakt. Hiervoor zijn de inloggegevens van je camera-account vereist.",
+                    "password": "Het wachtwoord van je camera-account, geconfigureerd voor het apparaat in de Tapo-app.",
+                    "username": "De gebruikersnaam van je camera-account, geconfigureerd voor het apparaat in de Tapo-app."
+                },
+                "description": "Voer de inloggegevens van het camera-account van het apparaat in.",
+                "title": "Inloggegevens camera-account instellen"
+            },
+            "discovery_auth_confirm": {
+                "data": {
+                    "password": "Wachtwoord",
+                    "username": "Gebruikersnaam"
+                },
+                "data_description": {
+                    "password": "Je TP-Link-cloudwachtwoord (hoofdlettergevoelig).",
+                    "username": "Je TP-Link-cloudgebruikersnaam: het volledige e-mailadres (hoofdlettergevoelig)."
+                },
+                "description": "Het apparaat vereist authenticatie, voer hieronder je TP-Link-inloggegevens in. Let op: zowel het e-mailadres als het wachtwoord zijn hoofdlettergevoelig.",
+                "title": "Authenticeren"
+            },
+            "discovery_confirm": {
+                "description": "Wil je {name} {model} ({host}) instellen?"
+            },
+            "pick_device": {
+                "data": {
+                    "device": "Apparaat"
+                },
+                "data_description": {
+                    "device": "Selecteer het TP-Link-apparaat dat je wilt toevoegen."
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "password": "Wachtwoord",
+                    "username": "Gebruikersnaam"
+                },
+                "data_description": {
+                    "password": "Je TP-Link-cloudwachtwoord (hoofdlettergevoelig).",
+                    "username": "Je TP-Link-cloudgebruikersnaam: het volledige e-mailadres (hoofdlettergevoelig)."
+                },
+                "description": "Het apparaat vereist authenticatie, voer hieronder je TP-Link-inloggegevens in. Let op: zowel het e-mailadres als het wachtwoord zijn hoofdlettergevoelig.",
+                "title": "Authenticatie is verlopen voor {name}"
+            },
+            "reconfigure": {
+                "data": {
+                    "host": "Host"
+                },
+                "data_description": {
+                    "host": "Hostnaam of IP-adres van je TP-Link-apparaat."
+                },
+                "description": "Werk de configuratie bij voor apparaat {mac}",
+                "title": "TP-Link-item opnieuw configureren"
+            },
+            "user": {
+                "data": {
+                    "host": "Host"
+                },
+                "data_description": {
+                    "host": "Hostnaam of IP-adres van je TP-Link-apparaat."
+                },
+                "description": "Als je de host leeg laat, wordt detectie gebruikt om apparaten te vinden."
+            },
+            "user_auth_confirm": {
+                "data": {
+                    "password": "Wachtwoord",
+                    "username": "Gebruikersnaam"
+                },
+                "data_description": {
+                    "password": "Je TP-Link-cloudwachtwoord (hoofdlettergevoelig).",
+                    "username": "Je TP-Link-cloudgebruikersnaam: het volledige e-mailadres (hoofdlettergevoelig)."
+                },
+                "description": "Het apparaat vereist authenticatie, voer hieronder je TP-Link-inloggegevens in. Let op: zowel het e-mailadres als het wachtwoord zijn hoofdlettergevoelig.",
+                "title": "Authenticeren"
+            }
+        }
+    },
+    "device": {
+        "unnamed_device": {
+            "name": "Naamloze {model}"
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "cloud_connection": {
+                "name": "Cloudverbinding"
+            },
+            "humidity_warning": {
+                "name": "Vochtigheidswaarschuwing"
+            },
+            "overheated": {
+                "name": "Oververhit"
+            },
+            "overloaded": {
+                "name": "Overbelast"
+            },
+            "temperature_warning": {
+                "name": "Temperatuurwaarschuwing"
+            },
+            "water_alert": {
+                "name": "Vocht",
+                "state": {
+                    "off": "Droog",
+                    "on": "Nat"
+                }
+            }
+        },
+        "button": {
+            "charging_contacts_reset": {
+                "name": "Laadcontacten resetten"
+            },
+            "filter_reset": {
+                "name": "Filter resetten"
+            },
+            "main_brush_reset": {
+                "name": "Hoofdborstel resetten"
+            },
+            "pair": {
+                "name": "Nieuw apparaat koppelen"
+            },
+            "pan_left": {
+                "name": "Naar links draaien"
+            },
+            "pan_right": {
+                "name": "Naar rechts draaien"
+            },
+            "sensor_reset": {
+                "name": "Sensor resetten"
+            },
+            "side_brush_reset": {
+                "name": "Zijborstel resetten"
+            },
+            "stop_alarm": {
+                "name": "Alarm stoppen"
+            },
+            "test_alarm": {
+                "name": "Alarm testen"
+            },
+            "tilt_down": {
+                "name": "Omlaag kantelen"
+            },
+            "tilt_up": {
+                "name": "Omhoog kantelen"
+            },
+            "unpair": {
+                "name": "Apparaat ontkoppelen"
+            }
+        },
+        "camera": {
+            "live_view": {
+                "name": "Liveweergave"
+            }
+        },
+        "number": {
+            "auto_off_minutes": {
+                "name": "Uitschakelen over"
+            },
+            "clean_count": {
+                "name": "Aantal schoonmaakbeurten"
+            },
+            "pan_step": {
+                "name": "Draaigraden"
+            },
+            "power_protection_threshold": {
+                "name": "Vermogensbeveiliging"
+            },
+            "smooth_transition_off": {
+                "name": "Zacht uit"
+            },
+            "smooth_transition_on": {
+                "name": "Zacht aan"
+            },
+            "temperature_offset": {
+                "name": "Temperatuurcompensatie"
+            },
+            "tilt_step": {
+                "name": "Kantelgraden"
+            }
+        },
+        "select": {
+            "alarm_sound": {
+                "name": "Alarmgeluid"
+            },
+            "alarm_volume": {
+                "name": "Alarmvolume"
+            },
+            "light_preset": {
+                "name": "Lichtpreset"
+            }
+        },
+        "sensor": {
+            "alarm_source": {
+                "name": "Alarmbron"
+            },
+            "auto_off_at": {
+                "name": "Automatisch uit om"
+            },
+            "charging_contacts_remaining": {
+                "name": "Laadcontacten resterend"
+            },
+            "charging_contacts_used": {
+                "name": "Laadcontacten gebruikt"
+            },
+            "clean_area": {
+                "name": "Schoongemaakte oppervlakte"
+            },
+            "clean_progress": {
+                "name": "Voortgang schoonmaken"
+            },
+            "clean_time": {
+                "name": "Schoonmaaktijd"
+            },
+            "consumption_this_month": {
+                "name": "Verbruik deze maand"
+            },
+            "consumption_today": {
+                "name": "Verbruik vandaag"
+            },
+            "consumption_total": {
+                "name": "Totaal verbruik"
+            },
+            "current_consumption": {
+                "name": "Huidig verbruik"
+            },
+            "device_time": {
+                "name": "Apparaattijd"
+            },
+            "filter_remaining": {
+                "name": "Filter resterend"
+            },
+            "filter_used": {
+                "name": "Filter gebruikt"
+            },
+            "last_clean_area": {
+                "name": "Laatst schoongemaakte oppervlakte"
+            },
+            "last_clean_time": {
+                "name": "Duur laatste schoonmaakbeurt"
+            },
+            "last_clean_timestamp": {
+                "name": "Start laatste schoonmaakbeurt"
+            },
+            "main_brush_remaining": {
+                "name": "Hoofdborstel resterend"
+            },
+            "main_brush_used": {
+                "name": "Hoofdborstel gebruikt"
+            },
+            "on_since": {
+                "name": "Aan sinds"
+            },
+            "report_interval": {
+                "name": "Rapportage-interval"
+            },
+            "sensor_remaining": {
+                "name": "Sensor resterend"
+            },
+            "sensor_used": {
+                "name": "Sensor gebruikt"
+            },
+            "side_brush_remaining": {
+                "name": "Zijborstel resterend"
+            },
+            "side_brush_used": {
+                "name": "Zijborstel gebruikt"
+            },
+            "signal_level": {
+                "name": "Signaalniveau"
+            },
+            "ssid": {
+                "name": "SSID"
+            },
+            "total_clean_area": {
+                "name": "Totaal schoongemaakte oppervlakte"
+            },
+            "total_clean_count": {
+                "name": "Totaal aantal schoonmaakbeurten"
+            },
+            "total_clean_time": {
+                "name": "Totale schoonmaaktijd"
+            },
+            "vacuum_error": {
+                "name": "Fout",
+                "state": {
+                    "batterylow": "Batterij bijna leeg",
+                    "dustbinremoved": "Stofbak ontbreekt",
+                    "lidarblocked": "Lidar geblokkeerd",
+                    "mainbrushstuck": "Hoofdborstel vastgelopen",
+                    "ok": "Geen fouten",
+                    "sidebrushstuck": "Zijborstel vastgelopen",
+                    "trapped": "Kan niet bewegen",
+                    "trappedcliff": "Kan niet bewegen (valsensor)",
+                    "unabletofinddock": "Kan dock niet vinden",
+                    "unabletomove": "Kan niet bewegen",
+                    "unknowninternal": "Onbekende fout, meld dit upstream",
+                    "wheelblocked": "Wiel geblokkeerd"
+                }
+            },
+            "water_alert_timestamp": {
+                "name": "Laatste waarschuwing waterlek"
+            }
+        },
+        "switch": {
+            "auto_off_enabled": {
+                "name": "Automatisch uit ingeschakeld"
+            },
+            "auto_update_enabled": {
+                "name": "Automatisch bijwerken ingeschakeld"
+            },
+            "baby_cry_detection": {
+                "name": "Huildetectie"
+            },
+            "carpet_boost": {
+                "name": "Tapijtboost"
+            },
+            "child_lock": {
+                "name": "Kinderslot"
+            },
+            "fan_sleep_mode": {
+                "name": "Slaapmodus ventilator"
+            },
+            "led": {
+                "name": "LED"
+            },
+            "motion_detection": {
+                "name": "Bewegingsdetectie"
+            },
+            "person_detection": {
+                "name": "Persoonsdetectie"
+            },
+            "pir_enabled": {
+                "name": "Bewegingssensor"
+            },
+            "smooth_transitions": {
+                "name": "Soepele overgangen"
+            },
+            "tamper_detection": {
+                "name": "Sabotagedetectie"
+            }
+        },
+        "vacuum": {
+            "vacuum": {
+                "state_attributes": {
+                    "fan_speed": {
+                        "state": {
+                            "max": "Max",
+                            "quiet": "Stil",
+                            "standard": "Standaard",
+                            "turbo": "Turbo",
+                            "ultra": "Ultra"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "exceptions": {
+        "device_authentication": {
+            "message": "Authenticatiefout apparaat {func}: {exc}"
+        },
+        "device_error": {
+            "message": "Kan niet communiceren met het apparaat {func}: {exc}"
+        },
+        "device_timeout": {
+            "message": "Time-out bij communicatie met het apparaat {func}: {exc}"
+        },
+        "invalid_alarm_duration": {
+            "message": "Ongeldige duur {duration} beschikbaar: 1-{duration_max}s"
+        },
+        "set_custom_effect": {
+            "message": "Fout bij het instellen van aangepast effect {effect}: {exc}"
+        },
+        "unexpected_device": {
+            "message": "Onverwacht apparaat gevonden op {host}; verwacht {expected}, gevonden {found}"
+        }
+    },
+    "issues": {
+        "deprecated_entity": {
+            "description": "We hebben gedetecteerd dat entiteit `{entity}` wordt gebruikt in `{info}`.\n\nWe hebben een nieuwe `{new_platform}`-entiteit gemaakt en je moet `{info}` migreren om deze nieuwe entiteit te gebruiken.\n\nWanneer je klaar bent met het migreren van `{info}` en klaar bent om de verouderde `{entity}`-entiteit te verwijderen, schakel je de entiteit uit en herstart je Home Assistant.",
+            "title": "Gebruik van verouderde {platform}-entiteit gedetecteerd"
+        }
+    },
+    "services": {
+        "random_effect": {
+            "description": "Stelt een willekeurig effect in.",
+            "fields": {
+                "backgrounds": {
+                    "description": "Lijst met HSV-sequenties (max 16).",
+                    "name": "Achtergronden"
+                },
+                "brightness": {
+                    "description": "Initi\u00eble helderheid.",
+                    "name": "Helderheid"
+                },
+                "brightness_range": {
+                    "description": "Bereik van helderheid.",
+                    "name": "Bereik helderheid"
+                },
+                "duration": {
+                    "description": "Duur.",
+                    "name": "Duur"
+                },
+                "fadeoff": {
+                    "description": "Uitfaden.",
+                    "name": "Uitfaden"
+                },
+                "hue_range": {
+                    "description": "Bereik van tint.",
+                    "name": "Kleurtintbereik"
+                },
+                "init_states": {
+                    "description": "Initi\u00eble HSV-sequentie.",
+                    "name": "Initi\u00eble statussen"
+                },
+                "random_seed": {
+                    "description": "Willekeurige seed.",
+                    "name": "Willekeurige seed"
+                },
+                "saturation_range": {
+                    "description": "Bereik van verzadiging.",
+                    "name": "Verzadigingsbereik"
+                },
+                "segments": {
+                    "description": "Lijst van segmenten (0 voor alle).",
+                    "name": "Segmenten"
+                },
+                "transition": {
+                    "description": "Overgang.",
+                    "name": "Overgang"
+                },
+                "transition_range": {
+                    "description": "Bereik van overgang.",
+                    "name": "Overgangsbereik"
+                }
+            },
+            "name": "Willekeurig effect"
+        },
+        "sequence_effect": {
+            "description": "Stelt een sequentie-effect in.",
+            "fields": {
+                "brightness": {
+                    "description": "Initi\u00eble helderheid.",
+                    "name": "Helderheid"
+                },
+                "direction": {
+                    "description": "Richting.",
+                    "name": "Richting"
+                },
+                "duration": {
+                    "description": "Duur.",
+                    "name": "Duur"
+                },
+                "repeat_times": {
+                    "description": "Herhalingen (0 voor continu).",
+                    "name": "Herhalingen"
+                },
+                "segments": {
+                    "description": "Lijst met segmenten (0 voor alle).",
+                    "name": "Segmenten"
+                },
+                "sequence": {
+                    "description": "Lijst met HSV-sequenties (max 16).",
+                    "name": "Sequentie"
+                },
+                "spread": {
+                    "description": "Snelheid van verspreiden.",
+                    "name": "Verspreiden"
+                },
+                "transition": {
+                    "description": "Overgang.",
+                    "name": "Overgang"
+                }
+            },
+            "name": "Sequentie-effect"
+        }
+    }
+}
