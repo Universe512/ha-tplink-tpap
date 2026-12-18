@@ -3,3 +3,4 @@ https://github.com/home-assistant/core/tree/2026.12.2/homeassistant/components/t
 python-kasa 0.13.0 with runtime changes from https://github.com/python-kasa/python-kasa/pull/1592
 Changes: private package imports and custom component metadata with TPAP dependencies.
 2026-12-15 Community release. Added HACS metadata and original brand icon, updated manifest links and replaced example IP addresses with documentation addresses. TPAP runtime based on ZeliardM and contributors' PR 1592.
+Beta 2026.12.4b1 adds a switch-only fallback for AES handshake error 1003 during setup and reauthentication. Based on the hardware report at https://github.com/home-assistant/core/issues/196390.

@@ -47,6 +47,7 @@ from . import (
     mac_alias,
     set_credentials,
 )
+from .switch_auth import async_connect
 from .const import (
     CONF_AES_KEYS,
     CONF_CAMERA_CREDENTIALS,
@@ -708,7 +709,9 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
             self._discovered_device.config.http_client = (
                 create_async_tplink_clientsession(self.hass)
             )
-        await self._discovered_device.update()
+        self._discovered_device = await async_connect(
+            self._discovered_device.config, self._discovered_device
+        )
         return self._discovered_device
 
     async def _async_try_connect(
@@ -727,7 +730,7 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
         if config.uses_http:
             config.http_client = create_async_tplink_clientsession(self.hass)
 
-        self._discovered_device = await Device.connect(config=config)
+        self._discovered_device = await async_connect(config)
         await self.async_set_unique_id(
             dr.format_mac(self._discovered_device.mac),
             raise_on_progress=False,

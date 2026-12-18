@@ -6,6 +6,12 @@ Use Kasa plugs that report **unsupported encryption type TPAP** in Home Assistan
 
 > **This replaces the built-in `tplink` integration for every TP-Link device while installed.** Back up Home Assistant first. This build stays on its own version when you update Core. Check for native support and compatibility before upgrading. Do not install alongside another `tplink` override.
 
+## HS200 and HS210 testing
+
+The 2026.12.4b1 test build tries TPAP once when a Kasa switch rejects the AES handshake with error 1003 before login. The change is based on [Core issue 196390](https://github.com/home-assistant/core/issues/196390) and has passed simulated tests. Physical switch testing is pending.
+
+Check for a firmware update first. Record the hardware revision and full firmware build because different builds share the same version number. With this build installed, reconfigure the existing switch and sign in with the owning account. Verify that the switch reports its current state, then reload the entry to check persistence. Avoid repeated attempts after a failed login. If reporting results, include the HA version and error code, and omit identifiers, addresses and credentials.
+
 ## Install with HACS
 
 [Open this custom repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Universe512&repository=ha-tplink-tpap&category=integration)

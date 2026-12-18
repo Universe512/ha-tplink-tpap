@@ -42,6 +42,10 @@ from .basetransport import BaseTransport
 _LOGGER = logging.getLogger(__name__)
 
 
+class AesHandshakeError(AuthenticationError):
+    """The initial public-key exchange failed before the login request."""
+
+
 ONE_DAY_SECONDS = 86400
 SESSION_EXPIRE_BUFFER_SECONDS = 60 * 20
 
@@ -380,7 +384,10 @@ class AesTransport(BaseTransport):
             self._state is TransportState.HANDSHAKE_REQUIRED
             or self._handshake_session_expired()
         ):
-            await self.perform_handshake()
+            try:
+                await self.perform_handshake()
+            except AuthenticationError as exc:
+                raise AesHandshakeError(*exc.args, error_code=exc.error_code) from exc
         if self._state is not TransportState.ESTABLISHED:
             try:
                 await self.perform_login()
