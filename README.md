@@ -2,9 +2,20 @@
 
 ![Plug with wireless signal](custom_components/tplink/brand/icon.png)
 
-Use Kasa plugs that report **unsupported encryption type TPAP** in Home Assistant. This community build adds local TPAP authentication to the TP-Link Smart Home integration. Two KP125M plugs were confirmed working on Home Assistant Core 2026.12.2. Other TPAP devices and later Core versions are unverified.
+This community build adds local TPAP authentication to Home Assistant's TP-Link Smart Home integration. [Stable release 2026.12.4](https://github.com/Universe512/ha-tplink-tpap/releases/tag/2026.12.4) includes both the smart plug fix and the switch fix for handshake error 1003.
 
 > **This replaces the built-in `tplink` integration for every TP-Link device while installed.** Back up Home Assistant first. This build stays on its own version when you update Core. Check for native support and compatibility before upgrading. Do not install alongside another `tplink` override.
+
+## Device compatibility
+
+| Device | Status | What we know |
+| --- | --- | --- |
+| KP125M smart plug | Confirmed working | Two plugs connected using TPAP on Home Assistant Core 2026.12.2. |
+| HS200 wall switch | Community confirmed | [One tester reported both switches recovered](https://github.com/home-assistant/core/issues/198067#issuecomment-7828827052) after reconfiguring one on 2026.12.4b1. The same switch code ships in 2026.12.4. |
+| HS210 wall switch | Awaiting confirmation | The fallback covers matching Kasa switch errors. We have no physical HS210 test report for this build yet. |
+| Legacy Kasa devices | Existing protocol support retained | Devices using XOR or KLAP keep their usual connection method. Individual models have not all been tested. |
+
+Hardware revision and firmware build can affect results even within one model. This integration targets Home Assistant Core 2026.12.2. Later Core versions are unverified.
 
 ## Why did my device stop working after a firmware update?
 
@@ -25,15 +36,15 @@ Two devices on the same account can use different connection methods. The model,
 
 If Home Assistant reports this during setup or reconfiguration, it has found the device but cannot use the connection method the device announced. An existing plug may first show `403 to handshake1` because Home Assistant still has its old KLAP settings. [See the KP125M firmware report](https://github.com/home-assistant/core/issues/198067).
 
-**[Stable 2026.12.3](https://github.com/Universe512/ha-tplink-tpap/releases/tag/2026.12.3)** adds TPAP support. Reauthenticate the existing entry with the owning TP-Link account so Home Assistant can save the new connection settings. Other devices keep using their own connection methods.
+The integration uses TPAP when the device advertises it. Reauthenticate the existing entry with the owning TP-Link account so Home Assistant can save the new connection settings. Other devices keep using their own connection methods.
 
 ### HS200 or HS210 reports `Unable to complete handshake` with error `1003`
 
 [One HS200 owner compared two switches from the same pack](https://github.com/python-kasa/python-kasa/issues/1847). The switch on firmware 1.0.3 worked. On 1.4.0, enabling Third-Party Compatibility made the switch advertise AES, but it rejected the handshake **before Home Assistant sent a password**. With the setting off, it advertised TPAP. This explains why changing a password may have no effect and why the same compatibility setting can give different results across devices.
 
-**[Beta 2026.12.4b1](https://github.com/Universe512/ha-tplink-tpap/releases/tag/2026.12.4b1)** tries TPAP once for that Kasa switch when the initial AES handshake fails with error 1003. After a successful connection, Home Assistant saves the working settings for that switch. The fallback does not retry a rejected password or replay a power command. It is based on [HS200 and HS210 field reports](https://github.com/home-assistant/core/issues/196390) and has passed offline tests. Physical switch testing of this build is pending.
+**2026.12.4** tries TPAP once for that Kasa switch when the initial AES handshake fails with error 1003. After a successful connection, Home Assistant saves the working settings for that switch. The fallback does not retry a rejected password or replay a power command. It is based on [HS200 and HS210 field reports](https://github.com/home-assistant/core/issues/196390) and has passed offline tests.
 
-Check for a firmware update first. If you still see this error, follow the beta release instructions to reconfigure one switch. Check its current state and reload the entry to confirm it reconnects. Stop after a failed login to avoid lockout. When reporting results, include the hardware revision, full firmware build, Home Assistant version and error code. Omit addresses and credentials.
+Check for a firmware update first. If you still see this error, install 2026.12.4 and reconfigure one affected switch. Check its current state and reload the entry to confirm it reconnects. Stop after a failed login to avoid lockout. When reporting results, include the hardware revision, full firmware build, Home Assistant version and error code. Omit addresses and credentials.
 
 ## Install with HACS
 
@@ -42,10 +53,10 @@ Check for a firmware update first. If you still see this error, follow the beta 
 1. In HACS, open the three-dot menu and choose **Custom repositories**.
 2. Paste `https://github.com/Universe512/ha-tplink-tpap`, choose **Integration** and select **Add**.
 3. Find **TP-Link Smart Home (TPAP)** in HACS, select **Download**, then restart Home Assistant.
-4. Open **Settings → Devices & services**. For an existing plug, use **Reauthenticate** or **Reconfigure** on its entry to keep its entity IDs. For a new plug, configure the discovered device or select **Add integration → TP-Link Smart Home (TPAP)** and enter its local IP address.
+4. Open **Settings → Devices & services**. For an existing device, use **Reauthenticate** or **Reconfigure** on its entry to keep its entity IDs. For a new device, configure the discovered device or select **Add integration → TP-Link Smart Home (TPAP)** and enter its local IP address.
 5. Sign in with the TP-Link account that owns the plug. Confirm that the switch shows its current state. Only test switching when the connected equipment can safely lose power.
 
-For manual installation, download the source ZIP from [Releases](https://github.com/Universe512/ha-tplink-tpap/releases), extract it and copy only `custom_components/tplink` into your HA configuration's `custom_components` directory. Verify that `custom_components/tplink/manifest.json` exists. Restart and follow steps 4–5.
+For manual installation, download [TP-Link-2026.12.4.zip](https://github.com/Universe512/ha-tplink-tpap/releases/download/2026.12.4/TP-Link-2026.12.4.zip), extract it and copy only `custom_components/tplink` into your HA configuration's `custom_components` directory. Verify that `custom_components/tplink/manifest.json` exists. Restart and follow steps 4–5.
 
 ## Privacy and troubleshooting
 
@@ -55,7 +66,9 @@ TPAP stores **recoverable TP-Link credentials** in local HA configuration. Prote
 - **No discovery?** Try the plug's IP address. Verify HA can reach the plug across any network boundaries.
 - **Authentication failed?** Use the owning account. A saved KLAP login cannot be reused for TPAP. Check [Home Assistant's TP-Link guidance](https://www.home-assistant.io/integrations/tplink/#third-party-compatibility) for model-specific compatibility settings.
 
-## Remove or return to stock
+## Roll back or return to stock
+
+To return to the previous stable version, reinstall [2026.12.3](https://github.com/Universe512/ha-tplink-tpap/releases/tag/2026.12.3) and restart Home Assistant. That version lacks the switch fallback for error 1003.
 
 Remove the download from HACS, or move the manually installed `tplink` directory outside `custom_components`. Restart Home Assistant. Keep existing device entries. Devices that require TPAP may stay unavailable until the built-in version supports them. Restore your backup if needed.
 

@@ -43,6 +43,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
+from .switch_auth import async_connect
 from .const import (
     CONF_AES_KEYS,
     CONF_CAMERA_CREDENTIALS,
@@ -173,7 +174,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TPLinkConfigEntry) -> No
         config.credentials_hash = entry_credentials_hash
 
     try:
-        device: Device = await Device.connect(config=config)
+        device: Device = await async_connect(config)
     except AuthenticationError as ex:
         # If the stored credentials_hash was used but doesn't work remove it
         if not credentials and entry_credentials_hash:
@@ -197,28 +198,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: TPLinkConfigEntry) -> No
             },
         ) from ex
 
-    device_credentials_hash = device.credentials_hash
-
-    # We not need to update the connection parameters or the use_http here
-    # because if they were wrong we would have failed to connect.
-    # Discovery will update those if necessary.
-    updates: dict[str, Any] = {}
-    if device_credentials_hash and device_credentials_hash != entry_credentials_hash:
-        updates[CONF_CREDENTIALS_HASH] = device_credentials_hash
-    if entry_aes_keys != device.config.aes_keys:
-        updates[CONF_AES_KEYS] = device.config.aes_keys
-    if entry.data.get(CONF_ALIAS) != device.alias:
-        updates[CONF_ALIAS] = device.alias
-    if entry.data.get(CONF_MODEL) != device.model:
-        updates[CONF_MODEL] = device.model
-    if updates:
-        hass.config_entries.async_update_entry(
-            entry,
-            data={
-                **entry.data,
-                **updates,
-            },
-        )
     found_mac = dr.format_mac(device.mac)
     if found_mac != entry.unique_id:
         # If the mac address of the device does not match the unique_id
@@ -234,6 +213,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: TPLinkConfigEntry) -> No
                 # all entries have a unique id
                 "expected": cast(str, entry.unique_id),
                 "found": found_mac,
+            },
+        )
+
+    device_credentials_hash = device.credentials_hash
+
+    updates: dict[str, Any] = {}
+    # Only persist a negotiated transport after a successful, identity-checked read.
+    if device.config.connection_type != config.connection_type:
+        updates[CONF_CONNECTION_PARAMETERS] = device.config.connection_type.to_dict()
+        updates[CONF_USES_HTTP] = device.config.uses_http
+    if device_credentials_hash and device_credentials_hash != entry_credentials_hash:
+        updates[CONF_CREDENTIALS_HASH] = device_credentials_hash
+    if entry_aes_keys != device.config.aes_keys:
+        updates[CONF_AES_KEYS] = device.config.aes_keys
+    if entry.data.get(CONF_ALIAS) != device.alias:
+        updates[CONF_ALIAS] = device.alias
+    if entry.data.get(CONF_MODEL) != device.model:
+        updates[CONF_MODEL] = device.model
+    if updates:
+        hass.config_entries.async_update_entry(
+            entry,
+            data={
+                **entry.data,
+                **updates,
             },
         )
 
