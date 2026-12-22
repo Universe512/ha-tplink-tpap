@@ -2,32 +2,41 @@
 
 ![Plug with wireless signal](custom_components/tplink/brand/icon.png)
 
-This community build adds local TPAP authentication to Home Assistant's TP-Link Smart Home integration. [Stable release 2026.12.4](https://github.com/Universe512/ha-tplink-tpap/releases/tag/2026.12.4) includes both the smart plug fix and the switch fix for handshake error 1003.
+This community build adds local TPAP authentication to Home Assistant's TP-Link Smart Home integration. [Stable release 2026.12.5](https://github.com/Universe512/ha-tplink-tpap/releases/tag/2026.12.5) protects saved switch logins during rediscovery and improves credential storage for compatible Kasa devices.
 
 > **This replaces the built-in `tplink` integration for every TP-Link device while installed.** Back up Home Assistant first. This build stays on its own version when you update Core. Check for native support and compatibility before upgrading. Do not install alongside another `tplink` override.
 
-## Testing 2026.12.5b1
+## Updating to 2026.12.5
 
-**Before updating, create a Home Assistant backup that includes your configuration and the current integration.** Keep it private. In HACS, enable beta versions for this repository, select `2026.12.5b1`, download it and restart Home Assistant. Stable users can stay on `2026.12.4`.
+**Back up Home Assistant before updating.** Include your configuration and the installed integration. Keep the backup private so you can [roll back](#roll-back-or-return-to-stock) without signing in again.
 
-Existing users should leave devices and entries in place. The beta reads the previous credentials, keeps the same entry IDs and does not require a migration step. When a Kasa switch comes back online advertising AES after a failed startup, discovery can update its address without discarding its saved TPAP login. A real change of firmware, account or password may still require reauthentication.
+Update through Marketplace (formerly HACS) and restart Home Assistant. If you installed manually, follow the [ZIP instructions](#install-with-hacs). Leave existing entries in place. No manual migration or re-pairing is expected. Check that your existing entities reconnect after startup.
 
-For Kasa plugs and switches requesting `password_shadow` ID 2, the beta uses the saved login to produce a password-derived value. It reads that value back and uses it for the normal login. Home Assistant saves the new format after a successful connection. Other formats retain their current storage. No extra password attempt is made for conversion.
-
-After restarting, check the existing entities and confirm they reconnect after a second restart. Report the model, hardware revision, firmware build, Core version and any error code. Leave out credentials, network addresses and raw logs. The beta adds specific English messages for a mismatched owner and a temporary device lockout.
-
-**Returning to 2026.12.4 after conversion** requires restoring the pre-upgrade configuration with the old integration, or signing back in for affected devices. The older integration cannot read the new format. Restoring a backup also reverts later changes to the restored configuration.
+- When a Kasa switch returns after a failed startup and advertises AES, discovery can update its address without discarding a saved TPAP login.
+- For Kasa plugs and switches requesting `password_shadow` ID 2, the integration reads back the new password-derived value and uses it for the normal login. It saves the converted record only after a successful connection. Conversion adds no extra login attempt.
+- English setup messages now distinguish a different owning account from a temporary device lockout. Diagnostics redact additional sensitive fields.
 
 ## Device compatibility
 
-| Device | Status | What we know |
-| --- | --- | --- |
-| KP125M smart plug | Confirmed working | Two plugs connected using TPAP on Home Assistant Core 2026.12.2. |
-| HS200 wall switch | [Official firmware fix available](https://community.tp-link.com/us/smart-home/forum/topic/876446?page=6&sortDir=ASC) | For hardware V5.26 and V5.46, try firmware 1.4.1 with Home Assistant’s built-in integration first. [A tester also confirmed our workaround on two HS200s](https://github.com/home-assistant/core/issues/198067#issuecomment-7828827052). |
-| HS210 wall switch | Unconfirmed | We have no confirmation that firmware 1.4.1 fixes the HS210 or that our fallback works on a physical HS210. |
-| Legacy Kasa devices | Existing protocol support retained | Devices using XOR or KLAP keep their usual connection method. Individual models have not all been tested. |
+Hardware and firmware both matter. The same firmware number can mean different things on a plug and a switch.
 
-Hardware revision and firmware build can affect results even within one model. This integration targets Home Assistant Core 2026.12.2. Later Core versions are unverified.
+| Device | Hardware | Firmware | Result |
+| --- | --- | --- | --- |
+| KP125M | 1.0 | 1.4.1 Build 260721 | Two plugs connected via TPAP. Both logins converted automatically and worked in fresh sessions. |
+| HS200 | 5.0 | 1.0.11 Build 230908 | Four switches reconnected using legacy XOR. |
+| HS200 | 5.26 | 1.4.1 Build 261204 | [An owner confirmed the built-in integration works](https://github.com/home-assistant/core/issues/196390#issuecomment-7960538678). Try it first. |
+| HS200 | 5.46 | 1.4.1 | [TP-Link announced a firmware fix](https://community.tp-link.com/us/smart-home/forum/topic/876446?page=6&sortDir=ASC). Try the built-in integration first. |
+| HS200 | Unreported | Unreported | [A tester recovered two switches](https://github.com/home-assistant/core/issues/198067#issuecomment-7828827052) with the error 1003 workaround in 2026.12.4b1. |
+| HS210 | 3.0 | 1.0.10 Build 240122 | One three-way switch reconnected using legacy XOR. |
+| HS210 | Unreported | 1.4.0 | **Unconfirmed.** We still need a physical test of this integration's TPAP fallback for error 1003. |
+
+Other XOR and KLAP devices keep their existing connection methods. We have not tested every model.
+
+## Upgrade test results
+
+**Physical devices on Core 2026.12.2.** We upgraded directly from 2026.12.2.1 to 2026.12.5b1. The stable release uses the same integration code. All seven devices reconnected without reconfiguration. All 70 registered entity IDs were preserved, including 47 enabled entities. No additional entities became unavailable or unknown. Fresh read-only connections verified each device's identity and power state. We did not toggle any loads.
+
+**Automated tests on Core 2026.12.2 and 2026.12.3.** The [test workflow](.github/workflows/tests.yml) runs 14 offline tests and separate container checks with simulated HS200 and KP125M devices. These check upgrades from 2026.12.4, saved login reuse, identity checks and loading the original records again in 2026.12.4. The physical HS210 test covers legacy firmware only.
 
 ## Why did my device stop working after a firmware update?
 
@@ -60,25 +69,25 @@ The integration uses TPAP when the device advertises it. Reauthenticate the exis
 
 [One HS200 owner compared two switches from the same pack](https://github.com/python-kasa/python-kasa/issues/1847). The switch on firmware 1.0.3 worked. On 1.4.0, enabling Third-Party Compatibility made the switch advertise AES, but it rejected the handshake **before Home Assistant sent a password**. With the setting off, it advertised TPAP. This explains why changing a password may have no effect and why the same compatibility setting can give different results across devices.
 
-**2026.12.4** tries TPAP once for that Kasa switch when the initial AES handshake fails with error 1003. After a successful connection, Home Assistant saves the working settings for that switch. The fallback does not retry a rejected password or replay a power command. It is based on [HS200 and HS210 field reports](https://github.com/home-assistant/core/issues/196390) and has passed offline tests.
+**2026.12.5** tries TPAP once for that Kasa switch when the initial AES handshake fails with error 1003. After a successful connection, Home Assistant saves the working settings for that switch. The fallback does not retry a rejected password or replay a power command. It is based on [HS200 and HS210 field reports](https://github.com/home-assistant/core/issues/196390) and has passed offline tests.
 
-If you try this workaround, install 2026.12.4 and reconfigure one affected switch. Check its current state and reload the entry to confirm it reconnects. Stop after a failed login to avoid lockout. When reporting results, include the hardware revision, full firmware build, Home Assistant version and error code. Omit addresses and credentials.
+If you try this workaround, try 2026.12.5 and reconfigure only a switch that still fails. Check its current state and reload the entry to confirm it reconnects. Stop after a failed login to avoid lockout. When reporting results, include the hardware revision, full firmware build, Home Assistant version and error code. Omit addresses and credentials.
 
 ## Install with HACS
 
 [Open this custom repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Universe512&repository=ha-tplink-tpap&category=integration)
 
-1. In HACS, open the three-dot menu and choose **Custom repositories**.
+1. In Marketplace or HACS, open the three-dot menu and choose **Custom repositories**.
 2. Paste `https://github.com/Universe512/ha-tplink-tpap`, choose **Integration** and select **Add**.
 3. Find **TP-Link Smart Home (TPAP)** in HACS, select **Download**, then restart Home Assistant.
 4. Open **Settings → Devices & services**. For an existing device, use **Reauthenticate** or **Reconfigure** on its entry to keep its entity IDs. For a new device, configure the discovered device or select **Add integration → TP-Link Smart Home (TPAP)** and enter its local IP address.
-5. Sign in with the TP-Link account that owns the plug. Confirm that the switch shows its current state. Only test switching when the connected equipment can safely lose power.
+5. Sign in with the TP-Link account that owns the device. Confirm that the switch shows its current state. Only test switching when the connected equipment can safely lose power.
 
-For manual installation, download [TP-Link-2026.12.4.zip](https://github.com/Universe512/ha-tplink-tpap/releases/download/2026.12.4/TP-Link-2026.12.4.zip), extract it and copy only `custom_components/tplink` into your HA configuration's `custom_components` directory. Verify that `custom_components/tplink/manifest.json` exists. Restart and follow steps 4–5.
+For manual installation, download [TP-Link-2026.12.5.zip](https://github.com/Universe512/ha-tplink-tpap/releases/download/2026.12.5/TP-Link-2026.12.5.zip), extract it and copy only `custom_components/tplink` into your HA configuration's `custom_components` directory. Verify that `custom_components/tplink/manifest.json` exists. Restart and follow steps 4–5.
 
 ## Privacy and troubleshooting
 
-Stable 2026.12.4 and some beta connection methods store **recoverable TP-Link credentials** in local HA configuration. The beta's derived value is also a sensitive reusable login secret. Updating cannot remove passwords from old backups. Protect your configuration and backups. Enter credentials only in Home Assistant. Never attach config entries, credentials, raw diagnostics or unredacted logs to issues.
+Connection methods outside the supported conversion can still store **recoverable TP-Link credentials** in local HA configuration. The derived value is also a sensitive reusable login secret. Updating cannot remove passwords from old backups. Protect your configuration and backups. Enter credentials only in Home Assistant. Never attach config entries, credentials, raw diagnostics or unredacted logs to issues.
 
 - **Still seeing unsupported TPAP?** Check the installation path and restart Core. Look for the custom integration warning for `tplink` in the logs.
 - **No discovery?** Try the plug's IP address. Verify HA can reach the plug across any network boundaries.
@@ -86,11 +95,9 @@ Stable 2026.12.4 and some beta connection methods store **recoverable TP-Link cr
 
 ## Roll back or return to stock
 
-If you installed 2026.12.5b1, follow the [beta rollback guidance](#testing-2026125b1) above.
+**Returning to [2026.12.4](https://github.com/Universe512/ha-tplink-tpap/releases/tag/2026.12.4).** That release cannot read converted credentials. Restore the pre-upgrade configuration with the old integration to avoid signing in again. This also reverts later changes to the restored configuration. If you downgrade only the integration, affected devices may need reauthentication.
 
-To return to the previous stable version, reinstall [2026.12.3](https://github.com/Universe512/ha-tplink-tpap/releases/tag/2026.12.3) and restart Home Assistant. That version lacks the switch fallback for error 1003.
-
-Remove the download from HACS, or move the manually installed `tplink` directory outside `custom_components`. Restart Home Assistant. Keep existing device entries. Devices that require TPAP may stay unavailable until the built-in version supports them. Restore your backup if needed.
+**Returning to the built-in integration.** Remove the download from HACS, or move the manually installed `tplink` directory outside `custom_components`. Restart Home Assistant. Keep existing device entries. Devices that require TPAP may stay unavailable until the built-in version supports them. Restore your backup if needed.
 
 ## Credits and license
 
