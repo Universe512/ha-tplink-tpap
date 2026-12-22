@@ -4,8 +4,31 @@ from dataclasses import replace
 
 from .kasa import Device, DeviceConfig
 from .kasa.deviceconfig import DeviceEncryptionType, DeviceFamily, TpapParameters
-from .kasa.exceptions import SmartErrorCode
+from .kasa.exceptions import DeviceError, OwnerMismatchError, SmartErrorCode
 from .kasa.transports.aestransport import AesHandshakeError
+
+
+def keep_switch_login(saved: dict | None, announced: DeviceConfig) -> bool:
+    """An AES discovery packet alone cannot invalidate a working switch login."""
+    conn = announced.connection_type
+    return bool(
+        saved
+        and saved.get("device_family") == DeviceFamily.SmartKasaSwitch.value
+        and saved.get("encryption_type") == DeviceEncryptionType.Tpap.value
+        and not saved.get("https")
+        and conn.device_family is DeviceFamily.SmartKasaSwitch
+        and conn.encryption_type is DeviceEncryptionType.Aes
+        and not conn.https
+    )
+
+
+def login_error(exc: Exception, default: str) -> str:
+    """Provide actionable form errors only when the device identified the cause."""
+    if isinstance(exc, OwnerMismatchError):
+        return "tpap_wrong_owner"
+    if isinstance(exc, DeviceError) and exc.error_code is SmartErrorCode.DEVICE_BLOCKED:
+        return "tpap_locked"
+    return default
 
 
 async def async_connect(config: DeviceConfig, discovered: Device | None = None) -> Device:

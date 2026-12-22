@@ -9,6 +9,8 @@
             "camera_creds": "You have to set both username and password",
             "cannot_connect": "Connection error: {error}",
             "cannot_connect_camera": "Unable to access the camera stream, verify that you have set up the camera account: {error}",
+            "tpap_wrong_owner": "Use the TP-Link account that owns this device. Check the email address in the Kasa app.",
+            "tpap_locked": "The device is temporarily locked. Wait before trying again. {error}",
             "invalid_auth": "Unable to authenticate: {error}",
             "invalid_camera_auth": "Camera stream authentication failed"
         },

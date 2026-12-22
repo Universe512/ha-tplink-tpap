@@ -67,6 +67,10 @@ class AuthenticationError(DeviceError):
     """Base exception for device authentication errors."""
 
 
+class OwnerMismatchError(AuthenticationError):
+    """Discovery identified a different owning account."""
+
+
 class DeviceUnavailableError(DeviceError):
     """Exception for commands to an unreachable device."""
 

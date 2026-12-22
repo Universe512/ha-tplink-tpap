@@ -47,7 +47,7 @@ from . import (
     mac_alias,
     set_credentials,
 )
-from .switch_auth import async_connect
+from .switch_auth import async_connect, keep_switch_login, login_error
 from .const import (
     CONF_AES_KEYS,
     CONF_CAMERA_CREDENTIALS,
@@ -140,10 +140,8 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
         if new_connection_params:
             updates.pop(CONF_CREDENTIALS_HASH, None)
             _LOGGER.debug(
-                "Connection type changed for %s from %s to: %s",
-                host,
-                entry_conn_params_dict,
-                device_conn_params_dict,
+                "Connection type changed to %s",
+                device_conn_params_dict.get("encryption_type"),
             )
         return updates
 
@@ -157,6 +155,11 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
             ConfigEntryState.SETUP_RETRY,
         ):
             return None
+        if device and keep_switch_login(
+            entry.data.get(CONF_CONNECTION_PARAMETERS), device.config
+        ):
+            # Update a changed DHCP address but retain the negotiated transport.
+            device = None
         if updates := self._get_config_updates(entry, host, device):
             return self.async_update_reload_and_abort(
                 entry,
@@ -238,10 +241,10 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
                     self._discovered_device, credentials
                 )
             except AuthenticationError as ex:
-                errors[CONF_PASSWORD] = "invalid_auth"
+                errors[CONF_PASSWORD] = login_error(ex, "invalid_auth")
                 placeholders["error"] = str(ex)
             except KasaException as ex:
-                errors["base"] = "cannot_connect"
+                errors["base"] = login_error(ex, "cannot_connect")
                 placeholders["error"] = str(ex)
             else:
                 self._discovered_device = device
@@ -358,7 +361,7 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
             except AuthenticationError:
                 return await self.async_step_user_auth_confirm()
             except KasaException as ex:
-                errors["base"] = "cannot_connect"
+                errors["base"] = login_error(ex, "cannot_connect")
                 placeholders["error"] = str(ex)
             else:
                 if not device:
@@ -406,10 +409,10 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
                         port=self.port,
                     )
             except AuthenticationError as ex:
-                errors[CONF_PASSWORD] = "invalid_auth"
+                errors[CONF_PASSWORD] = login_error(ex, "invalid_auth")
                 placeholders["error"] = str(ex)
             except KasaException as ex:
-                errors["base"] = "cannot_connect"
+                errors["base"] = login_error(ex, "cannot_connect")
                 placeholders["error"] = str(ex)
             else:
                 if not device:
@@ -776,10 +779,10 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
                     port=port,
                 )
             except AuthenticationError as ex:
-                errors[CONF_PASSWORD] = "invalid_auth"
+                errors[CONF_PASSWORD] = login_error(ex, "invalid_auth")
                 placeholders["error"] = str(ex)
             except KasaException as ex:
-                errors["base"] = "cannot_connect"
+                errors["base"] = login_error(ex, "cannot_connect")
                 placeholders["error"] = str(ex)
             else:
                 if not device:
@@ -852,7 +855,7 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
             except AuthenticationError:  # Error from the update()
                 return await self.async_step_user_auth_confirm()
             except KasaException as ex:
-                errors["base"] = "cannot_connect"
+                errors["base"] = login_error(ex, "cannot_connect")
                 placeholders["error"] = str(ex)
             else:
                 if not device:

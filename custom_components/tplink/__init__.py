@@ -154,7 +154,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TPLinkConfigEntry) -> No
             conn_params = Device.ConnectionParameters.from_dict(conn_params_dict)
         except KasaException, TypeError, ValueError, LookupError:
             _LOGGER.warning(
-                "Invalid connection parameters dict for %s: %s", host, conn_params_dict
+                "Invalid TP-Link connection parameters for entry %s", entry.entry_id
             )
 
     client = create_async_tplink_clientsession(hass) if entry_use_http else None

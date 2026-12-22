@@ -322,6 +322,6 @@
     "ecdsa==0.19.2",
     "passlib==1.9.6"
   ],
-  "version": "2026.12.4",
+  "version": "2026.12.5b1",
   "issue_tracker": "https://github.com/Universe512/ha-tplink-tpap/issues"
 }

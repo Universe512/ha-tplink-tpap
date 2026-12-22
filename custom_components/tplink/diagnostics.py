@@ -27,6 +27,11 @@ TO_REDACT = {
     "longitude_i",
     # Cloud connectivity info
     "username",
+    "password",
+    "credentials_hash",
+    "tpap_shadow_v1_id2",
+    "owner",
+    "token",
     # SMART devices
     "device_id",
     "hw_id",

@@ -72,11 +72,12 @@ from passlib.hash import md5_crypt, sha256_crypt
 from yarl import URL
 
 from custom_components.tplink.kasa.credentials import Credentials
-from custom_components.tplink.kasa.deviceconfig import DeviceConfig, TpapParameters, _as_int
+from custom_components.tplink.kasa.deviceconfig import DeviceConfig, DeviceFamily, TpapParameters, _as_int
 from custom_components.tplink.kasa.exceptions import (
     SMART_AUTHENTICATION_ERRORS,
     SMART_RETRYABLE_ERRORS,
     AuthenticationError,
+    OwnerMismatchError,
     DeviceError,
     KasaException,
     SmartErrorCode,
@@ -489,6 +490,30 @@ def _verify_dac(dac_ca: str, dac_ica: str, dac_proof: str, message: bytes) -> No
     public_key.verify(base64.b64decode(dac_proof), message, ec.ECDSA(hashes.SHA256()))
 
 
+def _read_shadow(encoded: str | None) -> str | None:
+    """Accept only a versioned, fixed-size password_shadow type 2 record."""
+    if not encoded:
+        return None
+    try:
+        data = json_loads(base64.b64decode(encoded, validate=True))
+    except (ValueError, UnicodeError):
+        return None
+    if isinstance(data, dict) and set(data) == {"tpap_shadow_v1_id2"}:
+        value = data["tpap_shadow_v1_id2"]
+        if isinstance(value, str) and len(value) == 40 and all(c in hexdigits for c in value):
+            return value
+    return None
+
+
+def _uses_shadow2(result: dict[str, Any]) -> bool:
+    extra = result.get("extra_crypt")
+    return (
+        isinstance(extra, dict)
+        and extra.get("type") == "password_shadow"
+        and extra.get("params") in ({"passwd_id": 2}, {"passwd_id": "2"})
+    )
+
+
 class TpapTransport(BaseTransport):
     """Implementation of the TPAP encryption protocol.
 
@@ -543,6 +568,8 @@ class TpapTransport(BaseTransport):
     def __init__(self, *, config: DeviceConfig) -> None:
         """Create the transport."""
         super().__init__(config=config)
+        self._saved_shadow = None if self._credentials else _read_shadow(self._credentials_hash)
+        self._verified_shadow: str | None = None
         if self._credentials is None and self._credentials_hash:
             # BaseTransport kept the hash only if it has this transport's shape
             self._credentials = Credentials._from_plaintext_hash(self._credentials_hash)
@@ -588,6 +615,8 @@ class TpapTransport(BaseTransport):
     @property
     def credentials_hash(self) -> str | None:
         """The hashed credentials used by the transport."""
+        if self._verified_shadow:
+            return self._verified_shadow
         if self._credentials and self._credentials.username:
             credentials_hash = {
                 "un": self._credentials.username,
@@ -599,7 +628,10 @@ class TpapTransport(BaseTransport):
     @classmethod
     def is_transport_credentials_hash(cls, credentials_hash: str) -> bool:
         """Whether the hash has the shape this transport produces."""
-        return Credentials._from_plaintext_hash(credentials_hash) is not None
+        return (
+            _read_shadow(credentials_hash) is not None
+            or Credentials._from_plaintext_hash(credentials_hash) is not None
+        )
 
     def _parameter_error(self, reason: str) -> KasaException:
         return KasaException(f"TPAP connection parameters for {self._host} {reason}")
@@ -890,7 +922,12 @@ class TpapTransport(BaseTransport):
         if passcode_type is None:
             raise self._parameter_error("have no supported pake passcode type")
 
-        candidate_secrets = self._get_candidate_secrets(passcode_type)
+        if self._saved_shadow:
+            if passcode_type != "userpw" or not self._supports_shadow():
+                raise AuthenticationError("Device login method changed. Sign in again.")
+            candidate_secrets = [self._saved_shadow]
+        else:
+            candidate_secrets = self._get_candidate_secrets(passcode_type)
         if not candidate_secrets:
             raise AuthenticationError(
                 f"Credentials must be supplied to connect to {self._host}"
@@ -938,6 +975,11 @@ class TpapTransport(BaseTransport):
                 error,
             )
 
+    def _supports_shadow(self) -> bool:
+        return self._config.connection_type.device_family in (
+            DeviceFamily.SmartKasaPlug, DeviceFamily.SmartKasaSwitch
+        )
+
     async def try_login(self, passcode_type: str, candidate_secret: str) -> None:
         """Log in with one credential: pake_register, then pake_share.
 
@@ -961,11 +1003,27 @@ class TpapTransport(BaseTransport):
             datetime.now(),
             self._host,
         )
-        credentials_string = self._resolve_credentials(
-            register_result,
-            candidate_secret,
-            passcode_type=passcode_type,
-        )
+        proposed = None
+        if self._saved_shadow:
+            # Stop before a proof if firmware now requires another credential.
+            if passcode_type != "userpw" or not _uses_shadow2(register_result):
+                raise AuthenticationError("Device password format changed. Sign in again.")
+            credentials_string = self._saved_shadow
+        else:
+            credentials_string = self._resolve_credentials(
+                register_result, candidate_secret, passcode_type=passcode_type
+            )
+            if (
+                passcode_type == "userpw" and self._supports_shadow()
+                and _uses_shadow2(register_result) and credentials_string != candidate_secret
+            ):
+                # Authenticate with the exact value read back from the new record.
+                # No second login attempt, and no change to the wire protocol.
+                encoded = _b64(json_dumps({"tpap_shadow_v1_id2": credentials_string}).encode())
+                restored = _read_shadow(encoded)
+                if restored and restored == credentials_string:
+                    credentials_string = restored
+                    proposed = encoded
         share_params = self._build_share_params_from_register(
             register_result, credentials_string
         )
@@ -981,6 +1039,7 @@ class TpapTransport(BaseTransport):
                 f"Device {self._host} sent no answer to pake_share: {exc}"
             ) from exc
         self._establish_session_from_share_result(share_result)
+        self._verified_shadow = proposed
 
     def _check_owner(self) -> None:
         """Refuse to try the account on a device another account owns.
@@ -1000,7 +1059,7 @@ class TpapTransport(BaseTransport):
             # <number>@tplink.id
             names |= {f"{name}@tplink.id" for name in names}
         if owner not in {_md5_hex(name) for name in names}:
-            raise AuthenticationError(
+            raise OwnerMismatchError(
                 f"Device {self._host} is owned by another TP-Link account, "
                 "check that your e-mail is correct"
             )

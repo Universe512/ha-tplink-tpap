@@ -1,0 +1,42 @@
+name: Upgrade and authentication tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m pip install 'python-kasa[speedups]==0.13.0' 'ecdsa==0.19.2' 'passlib==1.9.6'
+      - run: python -m unittest discover -s tests -v
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ["2026.12.2", "2026.12.3"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Universe512/ha-tplink-tpap
+          ref: 5fb8338cc1a39960ed6bf35ab6cf1b9f79bb569c
+          path: previous
+          persist-credentials: false
+      - name: Load stable entries, upgrade, restart and restore the old records
+        run: |
+          docker run --rm --entrypoint /bin/sh -v "$PWD:/work:ro" -w /tmp \
+            ghcr.io/home-assistant/home-assistant:${{ matrix.core }} -ec '
+              uv pip install --target /tmp/deps "ecdsa==0.19.2" "passlib==1.9.6"
+              for version in /work/previous /work /work/previous; do
+                PYTHONPATH="$version:/tmp/deps" python -B /work/tests/ha_upgrade.py
+              done
+            '
