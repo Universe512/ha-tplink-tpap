@@ -155,7 +155,7 @@ class TPLinkConfigFlow(ConfigFlow, domain=DOMAIN):
             ConfigEntryState.SETUP_RETRY,
         ):
             return None
-        if device and keep_switch_login(
+        if device and entry.data.get(CONF_CREDENTIALS_HASH) and keep_switch_login(
             entry.data.get(CONF_CONNECTION_PARAMETERS), device.config
         ):
             # Update a changed DHCP address but retain the negotiated transport.

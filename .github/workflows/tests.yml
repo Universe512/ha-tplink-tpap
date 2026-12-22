@@ -35,7 +35,8 @@ jobs:
         run: |
           docker run --rm --entrypoint /bin/sh -v "$PWD:/work:ro" -w /tmp \
             ghcr.io/home-assistant/home-assistant:${{ matrix.core }} -ec '
-              uv pip install --target /tmp/deps "ecdsa==0.19.2" "passlib==1.9.6"
+              # Match the index selection in homeassistant/util/package.py.
+              uv pip install --index-strategy unsafe-first-match --target /tmp/deps "ecdsa==0.19.2" "passlib==1.9.6"
               for version in /work/previous /work /work/previous; do
                 PYTHONPATH="$version:/tmp/deps" python -B /work/tests/ha_upgrade.py
               done

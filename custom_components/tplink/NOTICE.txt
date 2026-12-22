@@ -4,3 +4,4 @@ python-kasa 0.13.0 with runtime changes from https://github.com/python-kasa/pyth
 Changes: private package imports and custom component metadata with TPAP dependencies.
 2026-12-15 Community release. Added HACS metadata and original brand icon, updated manifest links and replaced example IP addresses with documentation addresses. TPAP runtime based on ZeliardM and contributors' PR 1592.
 Release 2026.12.4 includes the switch fix from 2026.12.4b1 and adds a switch-only fallback for AES handshake error 1003 during setup and reauthentication. Based on the hardware report at https://github.com/home-assistant/core/issues/196390.
+2026.12.5b1 adds switch rediscovery protection, credential migration, diagnostic redaction and authentication messages. Design references: https://github.com/thehamsti/ha-tplink-tpap and https://github.com/milagrofrost/ha-kasa-tpap.

@@ -6,6 +6,18 @@ This community build adds local TPAP authentication to Home Assistant's TP-Link 
 
 > **This replaces the built-in `tplink` integration for every TP-Link device while installed.** Back up Home Assistant first. This build stays on its own version when you update Core. Check for native support and compatibility before upgrading. Do not install alongside another `tplink` override.
 
+## Testing 2026.12.5b1
+
+**Before updating, create a Home Assistant backup that includes your configuration and the current integration.** Keep it private. In HACS, enable beta versions for this repository, select `2026.12.5b1`, download it and restart Home Assistant. Stable users can stay on `2026.12.4`.
+
+Existing users should leave devices and entries in place. The beta reads the previous credentials, keeps the same entry IDs and does not require a migration step. When a Kasa switch comes back online advertising AES after a failed startup, discovery can update its address without discarding its saved TPAP login. A real change of firmware, account or password may still require reauthentication.
+
+For Kasa plugs and switches requesting `password_shadow` ID 2, the beta uses the saved login to produce a password-derived value. It reads that value back and uses it for the normal login. Home Assistant saves the new format after a successful connection. Other formats retain their current storage. No extra password attempt is made for conversion.
+
+After restarting, check the existing entities and confirm they reconnect after a second restart. Report the model, hardware revision, firmware build, Core version and any error code. Leave out credentials, network addresses and raw logs. The beta adds specific English messages for a mismatched owner and a temporary device lockout.
+
+**Returning to 2026.12.4 after conversion** requires restoring the pre-upgrade configuration with the old integration, or signing back in for affected devices. The older integration cannot read the new format. Restoring a backup also reverts later changes to the restored configuration.
+
 ## Device compatibility
 
 | Device | Status | What we know |
@@ -66,7 +78,7 @@ For manual installation, download [TP-Link-2026.12.4.zip](https://github.com/Uni
 
 ## Privacy and troubleshooting
 
-TPAP stores **recoverable TP-Link credentials** in local HA configuration. Protect your configuration and backups. Enter credentials only in Home Assistant. Never attach config entries, credentials, raw diagnostics or unredacted logs to issues.
+Stable 2026.12.4 and some beta connection methods store **recoverable TP-Link credentials** in local HA configuration. The beta's derived value is also a sensitive reusable login secret. Updating cannot remove passwords from old backups. Protect your configuration and backups. Enter credentials only in Home Assistant. Never attach config entries, credentials, raw diagnostics or unredacted logs to issues.
 
 - **Still seeing unsupported TPAP?** Check the installation path and restart Core. Look for the custom integration warning for `tplink` in the logs.
 - **No discovery?** Try the plug's IP address. Verify HA can reach the plug across any network boundaries.
@@ -74,11 +86,15 @@ TPAP stores **recoverable TP-Link credentials** in local HA configuration. Prote
 
 ## Roll back or return to stock
 
+If you installed 2026.12.5b1, follow the [beta rollback guidance](#testing-2026125b1) above.
+
 To return to the previous stable version, reinstall [2026.12.3](https://github.com/Universe512/ha-tplink-tpap/releases/tag/2026.12.3) and restart Home Assistant. That version lacks the switch fallback for error 1003.
 
 Remove the download from HACS, or move the manually installed `tplink` directory outside `custom_components`. Restart Home Assistant. Keep existing device entries. Devices that require TPAP may stay unavailable until the built-in version supports them. Restore your backup if needed.
 
 ## Credits and license
+
+Thanks to [thehamsti](https://github.com/thehamsti/ha-tplink-tpap) for the rediscovery and password-shadow approach and [milagrofrost](https://github.com/milagrofrost/ha-kasa-tpap) for examples of handling account and lockout errors.
 
 Based on [Home Assistant Core 2026.12.2](https://github.com/home-assistant/core/tree/2026.12.2/homeassistant/components/tplink) (Apache-2.0) and [python-kasa 0.13.0](https://github.com/python-kasa/python-kasa) (GPL-3.0-or-later), with the TPAP runtime changes by [ZeliardM and contributors in PR #1592](https://github.com/python-kasa/python-kasa/pull/1592). The bundled library uses private imports so other integrations can keep using stock python-kasa. The combined distribution is provided under [GPL-3.0-or-later](LICENSE). See [notices](custom_components/tplink/NOTICE.txt) and the [Home Assistant license](custom_components/tplink/LICENSE-HA.md).
 
