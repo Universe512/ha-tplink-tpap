@@ -11,8 +11,8 @@ This community build adds local TPAP authentication to Home Assistant's TP-Link 
 | Device | Status | What we know |
 | --- | --- | --- |
 | KP125M smart plug | Confirmed working | Two plugs connected using TPAP on Home Assistant Core 2026.12.2. |
-| HS200 wall switch | Community confirmed | [One tester reported both switches recovered](https://github.com/home-assistant/core/issues/198067#issuecomment-7828827052) after reconfiguring one on 2026.12.4b1. The same switch code ships in 2026.12.4. |
-| HS210 wall switch | Awaiting confirmation | The fallback covers matching Kasa switch errors. We have no physical HS210 test report for this build yet. |
+| HS200 wall switch | [Official firmware fix available](https://community.tp-link.com/us/smart-home/forum/topic/876446?page=6&sortDir=ASC) | For hardware V5.26 and V5.46, try firmware 1.4.1 with Home Assistant’s built-in integration first. [A tester also confirmed our workaround on two HS200s](https://github.com/home-assistant/core/issues/198067#issuecomment-7828827052). |
+| HS210 wall switch | Unconfirmed | We have no confirmation that firmware 1.4.1 fixes the HS210 or that our fallback works on a physical HS210. |
 | Legacy Kasa devices | Existing protocol support retained | Devices using XOR or KLAP keep their usual connection method. Individual models have not all been tested. |
 
 Hardware revision and firmware build can affect results even within one model. This integration targets Home Assistant Core 2026.12.2. Later Core versions are unverified.
@@ -40,11 +40,17 @@ The integration uses TPAP when the device advertises it. Reauthenticate the exis
 
 ### HS200 or HS210 reports `Unable to complete handshake` with error `1003`
 
+**HS200 (V5.26 and V5.46).** [TP-Link announced firmware 1.4.1](https://community.tp-link.com/us/smart-home/forum/topic/876446?page=6&sortDir=ASC) to fix the Home Assistant connection failure introduced in 1.4.0 Build 260910. [An HS200 owner confirmed recovery on 1.4.1 Build 261204 Rel. 101613](https://github.com/home-assistant/core/issues/194200#issuecomment-7917924657). Check the Kasa app for the update. If you use the built-in integration, retry the existing entry after updating and reauthenticate if prompted. If it reconnects, you can skip this override for that switch.
+
+**HS210.** The HS200 announcement does not cover the HS210. If you test an HS210, please include whether you used the built-in integration or this HACS build.
+
+**If error 1003 persists**
+
 [One HS200 owner compared two switches from the same pack](https://github.com/python-kasa/python-kasa/issues/1847). The switch on firmware 1.0.3 worked. On 1.4.0, enabling Third-Party Compatibility made the switch advertise AES, but it rejected the handshake **before Home Assistant sent a password**. With the setting off, it advertised TPAP. This explains why changing a password may have no effect and why the same compatibility setting can give different results across devices.
 
 **2026.12.4** tries TPAP once for that Kasa switch when the initial AES handshake fails with error 1003. After a successful connection, Home Assistant saves the working settings for that switch. The fallback does not retry a rejected password or replay a power command. It is based on [HS200 and HS210 field reports](https://github.com/home-assistant/core/issues/196390) and has passed offline tests.
 
-Check for a firmware update first. If you still see this error, install 2026.12.4 and reconfigure one affected switch. Check its current state and reload the entry to confirm it reconnects. Stop after a failed login to avoid lockout. When reporting results, include the hardware revision, full firmware build, Home Assistant version and error code. Omit addresses and credentials.
+If you try this workaround, install 2026.12.4 and reconfigure one affected switch. Check its current state and reload the entry to confirm it reconnects. Stop after a failed login to avoid lockout. When reporting results, include the hardware revision, full firmware build, Home Assistant version and error code. Omit addresses and credentials.
 
 ## Install with HACS
 
