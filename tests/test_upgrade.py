@@ -11,6 +11,7 @@ from test_switch_auth import (
 )
 from custom_components.tplink.kasa.deviceconfig import TpapParameters
 from custom_components.tplink.kasa.exceptions import DeviceError, OwnerMismatchError
+from custom_components.tplink.kasa.transports import login_guard as guard
 from custom_components.tplink.switch_auth import keep_switch_login, login_error
 
 
@@ -35,6 +36,10 @@ def transport(saved=LEGACY, family="SMART.KASASWITCH"):
 
 
 class UpgradeTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.enterContext(patch.object(guard, "_pauses", {}))
+        self.enterContext(patch.object(guard, "_blocks", {}))
+
     async def login(self, client, register=SHADOW, reject=False):
         """Simulate only the network and session proof boundary."""
         with (

@@ -93,6 +93,13 @@ async def main():
         print("Stable entries loaded from synthetic backup")
         return
 
+    # Test real 2026.12.5 records across versions in separate processes.
+    converted = Path("/tmp/converted.json")
+    if converted.exists():
+        for data in json.loads(converted.read_text()):
+            assert await setup(data) == data
+        print(version, "reused converted credentials without reconfiguration")
+    migrated = []
     for data in json.loads(backup.read_text()):
         if data["model"] == "HS200":
             rediscovery(data)
@@ -106,9 +113,12 @@ async def main():
         assert updated["credentials_hash"] != data["credentials_hash"]
         assert updated == dict(data, credentials_hash=updated["credentials_hash"])
         assert await setup(updated) == updated
+        migrated.append(updated)
         if data["model"] == "HS200":
             rediscovery(updated)
         print(data["model"], "upgrade, identity check and restart passed")
+
+    converted.write_text(json.dumps(migrated))
 
 
 if __name__ == "__main__":

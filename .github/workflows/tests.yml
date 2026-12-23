@@ -31,13 +31,19 @@ jobs:
           ref: 5fb8338cc1a39960ed6bf35ab6cf1b9f79bb569c
           path: previous
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Universe512/ha-tplink-tpap
+          ref: af76c1c7c10f413e9f5bccd1a0cded27981c4bf7
+          path: stable
+          persist-credentials: false
       - name: Load stable entries, upgrade, restart and restore the old records
         run: |
           docker run --rm --entrypoint /bin/sh -v "$PWD:/work:ro" -w /tmp \
             ghcr.io/home-assistant/home-assistant:${{ matrix.core }} -ec '
               # Match the index selection in homeassistant/util/package.py.
               uv pip install --index-strategy unsafe-first-match --target /tmp/deps "ecdsa==0.19.2" "passlib==1.9.6"
-              for version in /work/previous /work /work/previous; do
+              for version in /work/previous /work/stable /work /work/stable /work/previous; do
                 PYTHONPATH="$version:/tmp/deps" python -B /work/tests/ha_upgrade.py
               done
             '

@@ -6,6 +6,19 @@ This community build adds local TPAP authentication to Home Assistant's TP-Link 
 
 > **This replaces the built-in `tplink` integration for every TP-Link device while installed.** Back up Home Assistant first. This build stays on its own version when you update Core. Check for native support and compatibility before upgrading. Do not install alongside another `tplink` override.
 
+## Optional prerelease 2026.12.6b1
+
+Back up your configuration and integration, then enable prereleases for this repository in Marketplace or HACS. Download **2026.12.6b1** and restart Home Assistant. Leave existing entries in place. The credential format is unchanged from 2026.12.5.
+
+- A rejected login or reported device lock stops the current set of sensor queries. Home Assistant receives the specific failure instead of a missing device information error.
+- After a TPAP rejection, the same saved login at that address pauses for 30 minutes. Corrected credentials can be tried immediately unless the device reports a lock. If the device reports three or fewer attempts remaining on a failed password proof, the same cooldown applies.
+- A device lock applies to all accounts at that address for the reported duration, or 30 minutes if no duration is given.
+- A TPAP login timeout starts a 30-second pause. Consecutive failures double the pause up to one hour. Successful login clears the delay for those credentials.
+
+These limits are shared by connections in the running integration. Restarting Core clears the in-memory timers. A lock on the device can outlast the restart. Wait for the device lock to expire before trying again.
+
+**Testing and rollback.** The new retry protections have been tested with simulated device replies. Please avoid intentionally failing logins on hardware. For a routine beta test, confirm your existing devices and sensors reconnect. To return to 2026.12.5, select that version and restart Core. Users coming directly from 2026.12.4 should also read the credential conversion and rollback notes below.
+
 ## Updating to 2026.12.5
 
 **Back up Home Assistant before updating.** Include your configuration and the installed integration. Keep the backup private so you can [roll back](#roll-back-or-return-to-stock) without signing in again.
@@ -36,7 +49,7 @@ Other XOR and KLAP devices keep their existing connection methods. We have not t
 
 **Physical devices on Core 2026.12.2.** We upgraded directly from 2026.12.2.1 to 2026.12.5b1. The stable release uses the same integration code. All seven devices reconnected without reconfiguration. All 70 registered entity IDs were preserved, including 47 enabled entities. No additional entities became unavailable or unknown. Fresh read-only connections verified each device's identity and power state. We did not toggle any loads.
 
-**Automated tests on Core 2026.12.2 and 2026.12.3.** The [test workflow](.github/workflows/tests.yml) runs 14 offline tests and separate container checks with simulated HS200 and KP125M devices. These check upgrades from 2026.12.4, saved login reuse, identity checks and loading the original records again in 2026.12.4. The physical HS210 test covers legacy firmware only.
+**Automated tests on Core 2026.12.2 and 2026.12.3.** The [test workflow](.github/workflows/tests.yml) runs 28 offline tests and separate container checks with simulated HS200 and KP125M devices. These check upgrades from 2026.12.4 and 2026.12.5, saved login reuse, identity checks and rollback with synthetic records. The physical HS210 test covers legacy firmware only.
 
 ## Why did my device stop working after a firmware update?
 
@@ -100,6 +113,8 @@ Connection methods outside the supported conversion can still store **recoverabl
 **Returning to the built-in integration.** Remove the download from HACS, or move the manually installed `tplink` directory outside `custom_components`. Restart Home Assistant. Keep existing device entries. Devices that require TPAP may stay unavailable until the built-in version supports them. Restore your backup if needed.
 
 ## Credits and license
+
+The beta's retry handling follows the [session loss report](https://github.com/python-kasa/python-kasa/pull/1592#issuecomment-7795935493) and design discussions in [python-kasa #1913](https://github.com/python-kasa/python-kasa/pull/1913) and [ZeliardM/python-kasa #21](https://github.com/ZeliardM/python-kasa/pull/21).
 
 Thanks to [thehamsti](https://github.com/thehamsti/ha-tplink-tpap) for the rediscovery and password-shadow approach and [milagrofrost](https://github.com/milagrofrost/ha-kasa-tpap) for examples of handling account and lockout errors.
 

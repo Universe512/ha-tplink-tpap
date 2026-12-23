@@ -91,6 +91,7 @@ from custom_components.tplink.kasa.json import loads as json_loads
 from custom_components.tplink.kasa.protocols.protocol import md5
 
 from .basetransport import BaseTransport
+from .login_guard import block_device, check_block, login_guard
 from .sslcontext import create_ssl_context, get_ssl_context
 
 _LOGGER = logging.getLogger(__name__)
@@ -721,21 +722,6 @@ class TpapTransport(BaseTransport):
             self._reset_state()
             _LOGGER.debug("Starting handshake with %s", self._host)
 
-            tpap = await self._get_tpap()
-            self._check_settings(tpap)
-            # The transport can reuse learned settings after a session reset.
-            self._tpap = tpap
-            self._app_url = self._build_app_url(tpap)
-            _LOGGER.debug(
-                "Using the TPAP login settings for %s: tls %s, port %s, pake %s, "
-                "dac %s, url %s",
-                self._host,
-                tpap.tls,
-                tpap.port,
-                tpap.pake,
-                tpap.dac,
-                self._app_url,
-            )
             await self.perform_login()
 
             _LOGGER.debug("Handshake with %s complete", self._host)
@@ -864,6 +850,28 @@ class TpapTransport(BaseTransport):
             )
             return SmartErrorCode.INTERNAL_UNKNOWN_ERROR
 
+    def _check_block_response(
+        self, response: dict[str, Any], error_code: int
+    ) -> int | None:
+        """Track block notices from login and established sessions."""
+        error_info = response.get("error_info")
+        if not isinstance(error_info, dict):
+            error_info = {}
+        locked_minutes = _as_int(error_info.get("lockedMinute"))
+        remain_attempts = _as_int(error_info.get("remainAttempts"))
+        if (
+            (locked_minutes or 0) > 0 or remain_attempts == 0
+            or error_code == SmartErrorCode.DEVICE_BLOCKED
+        ):
+            block_device(self._host, locked_minutes)
+            self._invalidate_session()
+            msg = "Device blocked" + (
+                f" for {locked_minutes * 60} seconds" if (locked_minutes or 0) > 0 else ""
+            )
+            raise DeviceError(msg, error_code=SmartErrorCode.DEVICE_BLOCKED)
+
+        return remain_attempts
+
     def _handle_login_error_code(self, response: dict[str, Any], step: str) -> None:
         """Handle the error code of a login step.
 
@@ -876,25 +884,15 @@ class TpapTransport(BaseTransport):
         if error_code is SmartErrorCode.SUCCESS:
             return
 
-        error_info = response.get("error_info")
-        if not isinstance(error_info, dict):
-            error_info = {}
-        locked_minutes = _as_int(error_info.get("lockedMinute"))
-        remain_attempts = _as_int(error_info.get("remainAttempts"))
+        remain_attempts = self._check_block_response(response, error_code)
         host = self._host
-        if (locked_minutes or 0) > 0 or remain_attempts == 0:
-            self._invalidate_session()
-            msg = "Device blocked" + (
-                f" for {locked_minutes * 60} seconds" if locked_minutes else ""
-            )
-            raise DeviceError(msg, error_code=SmartErrorCode.DEVICE_BLOCKED)
-
         if step == "pake_share":
             self._invalidate_session()
             msg = f"Error in {step}: {host}: {error_code.name}({error_code.value})"
             if (
                 error_code is SmartErrorCode.STAT_ACCESS_ERROR
                 or error_code in SMART_AUTHENTICATION_ERRORS
+                or (remain_attempts is not None and 0 < remain_attempts <= 3)
             ):
                 raise AuthenticationError(msg, error_code=error_code)
             raise DeviceError(msg, error_code=error_code)
@@ -917,6 +915,26 @@ class TpapTransport(BaseTransport):
         raise DeviceError(msg, error_code=error_code)
 
     async def perform_login(self) -> None:
+        """Check the shared cooldown before discovery or any login request."""
+        async with login_guard(self._host, self.credentials_hash or ""):
+            tpap = await self._get_tpap()
+            self._check_settings(tpap)
+            # The transport can reuse learned settings after a session reset.
+            self._tpap = tpap
+            self._app_url = self._build_app_url(tpap)
+            _LOGGER.debug(
+                "Using the TPAP login settings for %s: tls %s, port %s, pake %s, "
+                "dac %s, url %s",
+                self._host,
+                tpap.tls,
+                tpap.port,
+                tpap.pake,
+                tpap.dac,
+                self._app_url,
+            )
+            await self._perform_login()
+
+    async def _perform_login(self) -> None:
         """Log in, trying one credential candidate at a time."""
         passcode_type = self._get_passcode_type()
         if passcode_type is None:
@@ -948,6 +966,8 @@ class TpapTransport(BaseTransport):
                     # The protocol logs in again
                     raise
                 error: DeviceError = exc
+            except AuthenticationError:
+                raise
             except DeviceError as exc:
                 if exc.error_code is SmartErrorCode.DEVICE_BLOCKED:
                     raise
@@ -1272,6 +1292,7 @@ class TpapTransport(BaseTransport):
 
     async def send(self, request: str) -> dict[str, Any]:
         """Send the request."""
+        check_block(self._host)
         if self._encryption_session is None:
             await self.perform_handshake()
 
@@ -1336,6 +1357,8 @@ class TpapTransport(BaseTransport):
                 f"Device {self._host} responded with unexpected TPAP response "
                 f"to request with seq {seq}"
             )
+        if response.get("error_code"):
+            self._check_block_response(response, self._get_error_code(response))
         return response
 
     @staticmethod
@@ -1352,6 +1375,8 @@ class TpapTransport(BaseTransport):
         if reply is None:
             return
         error_code = _as_int(reply.get("error_code", reply.get("err_code")))
+        if error_code and ("error_info" in reply or error_code == SmartErrorCode.DEVICE_BLOCKED):
+            self._check_block_response(reply, error_code)
         if error_code not in self.SESSION_LOST_ERROR_CODES:
             return
         self._reset_state()

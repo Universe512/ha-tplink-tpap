@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, TypeAlias, cast
 from ..device import Device, DeviceInfo, WifiNetwork
 from ..device_type import DeviceType
 from ..deviceconfig import DeviceConfig
-from ..exceptions import AuthenticationError, DeviceError, KasaException, SmartErrorCode
+from ..exceptions import AuthenticationError, DeviceError, KasaException, LoginBackoff, SmartErrorCode
 from ..feature import Feature
 from ..module import Module
 from ..modulemapping import ModuleMapping, ModuleName
@@ -42,6 +42,14 @@ _LOGGER = logging.getLogger(__name__)
 NON_HUB_PARENT_ONLY_MODULES = [DeviceModule, Time, Firmware, Cloud]
 
 ComponentsRaw: TypeAlias = dict[str, list[dict[str, int | str]]]
+
+
+def _stops_module_queries(error: Exception) -> bool:
+    """A device-wide login failure cannot be isolated by querying modules."""
+    return isinstance(error, (AuthenticationError, LoginBackoff)) or (
+        isinstance(error, DeviceError)
+        and error.error_code is SmartErrorCode.DEVICE_BLOCKED
+    )
 
 
 # Device must go last as the other interfaces also inherit Device
@@ -390,6 +398,8 @@ class SmartDevice(Device):
         Will try to call all modules individually
         and any errors such as timeouts will be set as a SmartErrorCode.
         """
+        if _stops_module_queries(ex):
+            raise ex
         msg_part = "on first update" if first_update else "after first update"
 
         _LOGGER.debug(
@@ -405,6 +415,8 @@ class SmartDevice(Device):
                 resp = await self.protocol.query({meth: params})
                 responses[meth] = resp[meth]
             except Exception as iex:
+                if _stops_module_queries(iex):
+                    raise
                 _LOGGER.debug(
                     "Error querying %s individually for module query '%s' %s: %s",
                     self.host,

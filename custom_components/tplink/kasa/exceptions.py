@@ -67,6 +67,10 @@ class AuthenticationError(DeviceError):
     """Base exception for device authentication errors."""
 
 
+class LoginBackoff(DeviceError):
+    """A login failed or timed out. Do not retry individual module calls."""
+
+
 class OwnerMismatchError(AuthenticationError):
     """Discovery identified a different owning account."""
 
